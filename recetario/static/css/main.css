@@ -275,3 +275,8 @@ form p {
     flex-wrap: wrap;
     gap: 1rem;
 }
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

@@ -33,26 +33,50 @@
   const totalForms = document.getElementById("id_{{ formset.prefix }}-TOTAL_FORMS");
   const template = document.getElementById("empty-form");
 
+  // Django numbers each field by row (…-0-…, …-1-…), so after adding or
+  // removing a row the numbers must be rewritten and the counter updated
+  function renumber() {
+    const rowElements = rows.querySelectorAll(".ingredient-row");
+    rowElements.forEach((row, i) => {
+      row.querySelectorAll("[name], [id], [for]").forEach((el) => {
+        ["name", "id", "for"].forEach((attr) => {
+          const value = el.getAttribute(attr);
+          if (value) el.setAttribute(attr, value.replace(/-\d+-/, `-${i}-`));
+        });
+      });
+    });
+    totalForms.value = rowElements.length;
+
+    // A recipe needs at least one ingredient, so the last row can't be removed
+    rows.querySelectorAll(".remove-ingredient").forEach((button) => {
+      button.disabled = rowElements.length <= 1;
+    });
+  }
+
+  function addRemoveButton(row) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn-secondary remove-ingredient";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      row.remove();
+      renumber();
+    });
+    row.appendChild(remove);
+  }
+
+  // Rows that are already on the page (e.g. when the form reloads with errors)
+  rows.querySelectorAll(".ingredient-row").forEach(addRemoveButton);
+  renumber();
+
   document.getElementById("add-ingredient").addEventListener("click", () => {
-    const index = parseInt(totalForms.value);
+    const index = rows.querySelectorAll(".ingredient-row").length;
     rows.insertAdjacentHTML(
       "beforeend",
       template.innerHTML.replaceAll("__prefix__", index)
     );
-    totalForms.value = index + 1;
-
-    // Remove button for the new row: it clears the row and hides it,
-    // and Django ignores empty rows when saving
-    const row = rows.lastElementChild;
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "btn-secondary";
-    remove.textContent = "Remove";
-    remove.addEventListener("click", () => {
-      row.querySelectorAll("select, input[type=text]").forEach((f) => (f.value = ""));
-      row.hidden = true;
-    });
-    row.appendChild(remove);
+    addRemoveButton(rows.lastElementChild);
+    renumber();
   });
 </script>
 {% endblock %}
