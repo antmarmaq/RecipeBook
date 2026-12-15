@@ -1,12 +1,30 @@
 import base64
 
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import RecipeForm
-from .models import Category, Ingredient, Profile, Recipe, RecipeIngredient
+from .forms import CustomRegisterForm, RecipeForm
+from .models import Profile, Recipe
+
+
+def home(request):
+    return render(request, "home.html")
+
+
+def register(request):
+    if request.method == "POST":
+        form = CustomRegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            Profile.objects.create(user=user, name=user.username[:30])
+            login(request, user)
+            return redirect("home")
+    else:
+        form = CustomRegisterForm()
+    return render(request, "registration/register.html", {"form": form})
 
 
 @login_required
@@ -42,15 +60,15 @@ def recipe_image(request, recipe_id):
 # Listar recetas:
 def list_recipes(request):
     """Muestra la lista de todas las recetas"""
-    all_recipes = (
-        Recipe.objects.defer("image_base64")
-        .annotate(avg_rating=Avg("ratings__score"))
-        .all()
+    all_recipes = Recipe.objects.defer("image_base64").annotate(
+        avg_rating=Avg("ratings__score")
     )
     return render(request, "recipes/list.html", {"recipes": all_recipes})
 
 
 # Ver una receta:
 def view_recipe(request, recipe_id):
-    selected_recipe = get_object_or_404(Recipe, id=recipe_id)
+    selected_recipe = get_object_or_404(
+        Recipe.objects.defer("image_base64"), id=recipe_id
+    )
     return render(request, "recipes/detail.html", {"recipe": selected_recipe})

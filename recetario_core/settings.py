@@ -136,3 +136,7 @@ MAILERS = {
 
 # Usamos el usuario que hemos creado dentro de los demás modelos:
 AUTH_USER_MODEL = "recetario.User"
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"

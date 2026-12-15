@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>Welcome to Recetario</h1>
+  <p>
+    Share your favourite recipes, discover new ones from other cooks,
+    rate them and save the ones you love.
+  </p>
+
+  {% if user.is_authenticated %}
+    <p>Hi, {{ user.username }}!</p>
+    <a href="{% url 'list_recipes' %}">Browse recipes</a>
+    <a href="{% url 'create_recipe' %}">Share a recipe</a>
+  {% else %}
+    <a href="{% url 'login' %}">Log in</a>
+    <a href="{% url 'register' %}">Sign up</a>
+  {% endif %}
+</section>
+{% endblock %}

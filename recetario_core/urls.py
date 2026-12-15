@@ -16,13 +16,26 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from recetario import views
+from recetario.forms import CustomLoginForm
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", views.list_recipes, name="list_recipes"),
+    path("", views.home, name="home"),
+    path("register/", views.register, name="register"),
+    path(
+        "login/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html",
+            authentication_form=CustomLoginForm,
+        ),
+        name="login",
+    ),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("recipes/", views.list_recipes, name="list_recipes"),
     path("recipes/new/", views.create_recipe, name="create_recipe"),
     path("recipes/<uuid:recipe_id>/", views.view_recipe, name="view_recipe"),
     path("recipes/<uuid:recipe_id>/image/", views.recipe_image, name="recipe_image"),
