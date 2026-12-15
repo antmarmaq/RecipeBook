@@ -12,9 +12,9 @@
     <li>
       <a href="{% url 'view_recipe' recipe.id %}">{{ recipe.name }}</a>
       {% if recipe.avg_rating is not None %}
-        ⭐ {{ recipe.avg_rating|floatformat:1 }}
+        <span class="rating">⭐ {{ recipe.avg_rating|floatformat:1 }}</span>
       {% else %}
-        No ratings yet
+        <span class="rating">No ratings yet</span>
       {% endif %}
     </li>
   {% empty %}

@@ -6,8 +6,7 @@
   <p>By {{ recipe.user.username }}</p>
 
   {% if recipe.image_mime %}
-    <img src="{% url 'recipe_image' recipe.id %}" alt="{{ recipe.name }}"
-         style="max-width: 100%; width: 400px;">
+    <img src="{% url 'recipe_image' recipe.id %}" alt="{{ recipe.name }}" class="recipe-image">
   {% endif %}
 
   <p>

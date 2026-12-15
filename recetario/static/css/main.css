@@ -98,7 +98,8 @@ input[type="text"],
 input[type="number"],
 input[type="email"],
 input[type="password"],
-select {
+select,
+textarea {
     width: 100%;
     padding: 0.5rem;
     margin-bottom: 1rem;
@@ -153,4 +154,124 @@ footer {
     background-color: #f0f0f0;
     padding: 1rem;
     text-align: center;
+}
+
+/* ---------- Navigation ---------- */
+header nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* ---------- Page spacing ---------- */
+main h1 {
+    margin-bottom: 1rem;
+}
+
+main p {
+    margin-bottom: 0.75rem;
+}
+
+main li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+/* ---------- Forms ---------- */
+main form {
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+form p {
+    margin-bottom: 0.5rem;
+}
+
+.errorlist {
+    color: #b00020;
+    margin-bottom: 0.5rem;
+}
+
+/* Categories as clickable pills */
+#id_categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+#id_categories label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid #aaa;
+    border-radius: 999px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+#id_categories label:has(input:checked) {
+    background-color: #cfe8ff;
+    border-color: #2a7de1;
+}
+
+/* Ingredient rows */
+.ingredient-row {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+/* ---------- Recipe pages ---------- */
+.recipe-image {
+    max-width: 100%;
+    width: 400px;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.rating {
+    margin-left: 0.5rem;
+    color: #8a6d1d;
+    font-size: 0.9rem;
+}
+
+/* ---------- Home page ---------- */
+.hero {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.hero p {
+    max-width: 40rem;
+    margin: 1rem auto 1.5rem;
+}
+
+.hero .actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
