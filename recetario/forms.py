@@ -28,7 +28,7 @@ class RecipeForm(forms.ModelForm):
     def clean_image(self):
         file = self.cleaned_data.get("image")
         if file:
-            if file.contents_type not in ALLOWED_TYPES:
+            if file.content_type not in ALLOWED_TYPES:
                 raise forms.ValidationError(
                     "The image formast must be JPEG, PNG or WEBP"
                 )
