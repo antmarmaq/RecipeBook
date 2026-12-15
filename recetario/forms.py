@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
-from .models import Recipe
+from .models import Recipe, User
 
 # Nos aseguramos de controlar las imagenes subidas:
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
@@ -46,6 +46,10 @@ class CustomRegisterForm(UserCreationForm):
     error_messages = {  # noqa: RUF012
         "password_mismatch": "Las contraseñas no coinciden.",
     }
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username",)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
