@@ -3,10 +3,11 @@ import base64
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg
+from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import CustomRegisterForm, RecipeForm
+from .forms import CustomRegisterForm, RecipeForm, RecipeIngredientFormSet
 from .models import Profile, Recipe
 
 
@@ -31,21 +32,26 @@ def register(request):
 def create_recipe(request):
     if request.method == "POST":
         form = RecipeForm(request.POST, request.FILES)
-        if form.is_valid():
-            recipe = form.save(commit=False)
-            recipe.user = request.user
+        formset = RecipeIngredientFormSet(request.POST)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                recipe = form.save(commit=False)
+                recipe.user = request.user
 
-            file = form.cleaned_data["image"]
-            if file:
-                recipe.image_base64 = base64.b64encode(file.read()).decode("utf-8")
-                recipe.image_mime = file.content_type
+                file = form.cleaned_data["image"]
+                if file:
+                    recipe.image_base64 = base64.b64encode(file.read()).decode("utf-8")
+                    recipe.image_mime = file.content_type
 
-            recipe.save()
-            form.save_m2m()
+                recipe.save()
+                form.save_m2m()
+                formset.instance = recipe
+                formset.save()
             return redirect("view_recipe", recipe_id=recipe.id)
     else:
         form = RecipeForm()
-    return render(request, "recipes/form.html", {"form": form})
+        formset = RecipeIngredientFormSet()
+    return render(request, "recipes/form.html", {"form": form, "formset": formset})
 
 
 def recipe_image(request, recipe_id):
