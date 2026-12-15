@@ -53,4 +53,4 @@ def list_recipes(request):
 # Ver una receta:
 def view_recipe(request, recipe_id):
     selected_recipe = get_object_or_404(Recipe, id=recipe_id)
-    return render(request, "recipes/view.html", {"recipe": selected_recipe})
+    return render(request, "recipes/detail.html", {"recipe": selected_recipe})
