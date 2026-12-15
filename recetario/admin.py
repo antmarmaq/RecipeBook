@@ -5,7 +5,7 @@ from .models import *
 
 admin.site.register(User, UserAdmin)
 admin.site.register(
-    [Profile, Category, Ingredient, Recipe, RecipeIngredient, Rating, Comment, Report]
+    [Profile, Category, Ingredient, Recipe, RecipeIngredient, Rating, Comment]
 )
 
 

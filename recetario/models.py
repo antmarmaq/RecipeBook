@@ -74,7 +74,7 @@ class Recipe(BaseModel):
 
     def average_rating(self):
         """Calculates the average rating of the recipe, or returns None if there are no ratings yet"""
-        return self.user.ratings.aggregate(models.Avg("score"))["avg"]
+        return self.ratings.aggregate(avg=models.Avg("score"))["avg"]
 
     def __str__(self):
         return self.name
