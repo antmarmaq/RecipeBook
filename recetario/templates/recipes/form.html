@@ -5,7 +5,52 @@
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}
   {{ form.as_p }}
+
+  <h2>Ingredients</h2>
+  {{ formset.management_form }}
+  {{ formset.non_form_errors }}
+
+  <div id="ingredient-rows">
+    {% for ingredient_form in formset %}
+      <div class="ingredient-row">{{ ingredient_form.as_p }}</div>
+    {% endfor %}
+  </div>
+
+  <!-- Blank row used as a model every time you press the button -->
+  <template id="empty-form">
+    <div class="ingredient-row">{{ formset.empty_form.as_p }}</div>
+  </template>
+
+  <button type="button" id="add-ingredient">+ Add ingredient</button>
+  <br><br>
   <button type="submit">Save</button>
 </form>
 <p><a href="{% url 'list_recipes' %}">Cancel</a></p>
+
+<script>
+  const rows = document.getElementById("ingredient-rows");
+  const totalForms = document.getElementById("id_{{ formset.prefix }}-TOTAL_FORMS");
+  const template = document.getElementById("empty-form");
+
+  document.getElementById("add-ingredient").addEventListener("click", () => {
+    const index = parseInt(totalForms.value);
+    rows.insertAdjacentHTML(
+      "beforeend",
+      template.innerHTML.replaceAll("__prefix__", index)
+    );
+    totalForms.value = index + 1;
+
+    // Remove button for the new row: it clears the row and hides it,
+    // and Django ignores empty rows when saving
+    const row = rows.lastElementChild;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      row.querySelectorAll("select, input[type=text]").forEach((f) => (f.value = ""));
+      row.hidden = true;
+    });
+    row.appendChild(remove);
+  });
+</script>
 {% endblock %}

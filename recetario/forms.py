@@ -1,12 +1,21 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-
-from .models import Recipe, User
+from django.forms import inlineformset_factory
+from .models import Recipe, User, RecipeIngredient
 
 # Nos aseguramos de controlar las imagenes subidas:
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_BYTES = 1000000  # 1Mb
 
+RecipeIngredientFormSet = inlineformset_factory(
+    Recipe,
+    RecipeIngredient,
+    fields=["ingredient", "quantity"],
+    extra = 0,
+    min_num=1,
+    validate_min=True,
+    can_delete=True
+)
 
 class RecipeForm(forms.ModelForm):
     image = forms.FileField(required=False, label="Image")
