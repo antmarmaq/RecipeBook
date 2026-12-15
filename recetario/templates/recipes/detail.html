@@ -1,3 +1,55 @@
-{% if recipe.image_mime %}
-  <img src="{% url 'recipe_image' recipe.id %}" alt="{{ recipe.name }}" style="max-width: 100%;">
-{% endif %}
+{% extends "base.html" %}
+{% block title %}{{ recipe.name }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ recipe.name }}</h1>
+  <p>By {{ recipe.user.username }}</p>
+
+  {% if recipe.image_mime %}
+    <img src="{% url 'recipe_image' recipe.id %}" alt="{{ recipe.name }}"
+         style="max-width: 100%; width: 400px;">
+  {% endif %}
+
+  <p>
+    {% with avg=recipe.average_rating %}
+      {% if avg is not None %}
+        ⭐ {{ avg|floatformat:1 }} / 5
+      {% else %}
+        No ratings yet
+      {% endif %}
+    {% endwith %}
+  </p>
+
+  {% if recipe.categories.all %}
+    <p>
+      Categories:
+      {% for category in recipe.categories.all %}{{ category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+  {% endif %}
+
+  <h2>Ingredients</h2>
+  <ul>
+    {% for item in recipe.recipeingredient_set.all %}
+      <li>{{ item.ingredient.name }}: {{ item.quantity }}</li>
+    {% empty %}
+      <li>No ingredients listed.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Instructions</h2>
+  {{ recipe.instructions|linebreaks }}
+
+  <h2>Comments</h2>
+  {% for comment in recipe.comments.all %}
+    <p>
+      <strong>{{ comment.user.username }}</strong>
+      ({{ comment.created_at|date:"d M Y" }})<br>
+      {{ comment.text }}
+    </p>
+  {% empty %}
+    <p>No comments yet.</p>
+  {% endfor %}
+</article>
+
+<p><a href="{% url 'list_recipes' %}">Back to recipes</a></p>
+{% endblock %}

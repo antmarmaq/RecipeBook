@@ -1,13 +1,35 @@
-<nav>
-  <a href="{% url 'home' %}">Home</a>
-  <a href="{% url 'list_recipes' %}">Recipes</a>
-  {% if user.is_authenticated %}
-    <form action="{% url 'logout' %}" method="post" style="display: inline;">
-      {% csrf_token %}
-      <button type="submit">Log out</button>
-    </form>
-  {% else %}
-    <a href="{% url 'login' %}">Log in</a>
-    <a href="{% url 'register' %}">Sign up</a>
-  {% endif %}
-</nav>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Recetario{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'list_recipes' %}">Recipes</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'create_recipe' %}">Share a recipe</a>
+        <form action="{% url 'logout' %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}">Sign up</a>
+      {% endif %}
+    </nav>
+    {% if user.is_authenticated %}
+      <p>Hi, {{ user.username }}!</p>
+    {% endif %}
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
