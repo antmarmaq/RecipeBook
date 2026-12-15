@@ -14,7 +14,7 @@ RecipeIngredientFormSet = inlineformset_factory(
     extra = 0,
     min_num=1,
     validate_min=True,
-    can_delete=True
+    can_delete=False
 )
 
 class RecipeForm(forms.ModelForm):
@@ -23,6 +23,7 @@ class RecipeForm(forms.ModelForm):
     class Meta:
         model = Recipe
         fields = ["name", "instructions", "categories"]  # noqa: RUF012
+        widgets = {"categories": forms.CheckboxSelectMultiple}
 
     def clean_image(self):
         file = self.cleaned_data.get("image")
