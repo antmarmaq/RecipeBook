@@ -13,7 +13,7 @@ class RecipeForm(forms.ModelForm):
 
     class Meta:
         model = Recipe
-        fields = ["name", "instructions", "categories"]
+        fields = ["name", "instructions", "categories"]  # noqa: RUF012
 
     def clean_image(self):
         file = self.cleaned_data.get("image")
@@ -27,3 +27,29 @@ class RecipeForm(forms.ModelForm):
                     "The image is too big, images must be under 1MB"
                 )
         return file
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Recipe
+        fields = ["name"]  # noqa: RUF012
+
+
+class CustomLoginForm(AuthenticationForm):
+    error_messages = {  # noqa: RUF012
+        "invalid_login": "Las credenciales no coinciden con ninguna cuenta.",
+        "inactive": "Esta cuenta está desactivada.",
+    }
+
+
+class CustomRegisterForm(UserCreationForm):
+    error_messages = {  # noqa: RUF012
+        "password_mismatch": "Las contraseñas no coinciden.",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].error_messages = {
+            "unique": "Ese nombre de usuario ya está ocupado.",
+            "required": "Debes elegir un nombre de usuario.",
+        }

@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -71,6 +72,10 @@ class Recipe(BaseModel):
         settings.AUTH_USER_MODEL, related_name="saved_recipes", blank=True
     )  # ya que puede haber recetas que nadie haya guardado
 
+    def average_rating(self):
+        """Calculates the average rating of the recipe, or returns None if there are no ratings yet"""
+        return self.user.ratings.aggregate(models.Avg("score"))["avg"]
+
     def __str__(self):
         return self.name
 
@@ -84,8 +89,76 @@ class RecipeIngredient(BaseModel):
 
     # Nos aseguramos de que cada ingrediente solo pueda añadirse una vez
     class Meta:
-        constraints = [
+        constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 fields=["recipe", "ingredient"], name="unique_recipe_ingredient"
             )
         ]
+
+
+class Rating(BaseModel):
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="ratings")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ratings"
+    )
+    score = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )  # Valor entre 1 y 5
+
+    class Meta:
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=["recipe", "user"], name="unique_recipe_rating"
+            )
+        ]
+
+
+class Comment(BaseModel):
+    recipe = models.ForeignKey(
+        Recipe, on_delete=models.CASCADE, related_name="comments"
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments"
+    )
+
+    text = models.TextField(max_length=1000)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """Ordena los comentarios priorizando el más reciente"""
+
+        ordering = ["-created_at"]  # noqa: RUF012
+
+    def __str__(self):
+        return f"{self.user} on {self.recipe}"
+
+
+class Report(BaseModel):
+    """Los usuarios pueden denunciar recetas inapropiadas"""
+
+    class Reason(models.TextChoices):
+        SPAM = "SP", "Spam"
+        INAPPROPRIATE_CONTENT = "IC", "Inappropriate content"
+        COPYRIGHT = "CP", "Stolen from someone else"
+        OTHER = "OT", "Other"
+
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="reports")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reports"
+    )
+    reason = models.CharField(max_length=20, choices=Reason.choices)
+    details = models.TextField(max_length=1000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=["recipe", "user"], name="unique_recipe_report"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} reported {self.recipe} for {self.reason}"

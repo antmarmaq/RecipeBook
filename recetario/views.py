@@ -1,6 +1,7 @@
 import base64
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Avg
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -41,11 +42,15 @@ def recipe_image(request, recipe_id):
 # Listar recetas:
 def list_recipes(request):
     """Muestra la lista de todas las recetas"""
-    all_recipes = Recipe.objects.all()
-    return render(request, "list_recipes.html", {"recipes": all_recipes})
+    all_recipes = (
+        Recipe.objects.defer("image_base64")
+        .annotate(avg_rating=Avg("ratings__score"))
+        .all()
+    )
+    return render(request, "recipes/list.html", {"recipes": all_recipes})
 
 
 # Ver una receta:
 def view_recipe(request, recipe_id):
     selected_recipe = get_object_or_404(Recipe, id=recipe_id)
-    return render(request, "view_recipe.html", {"recipe": selected_recipe})
+    return render(request, "recipes/view.html", {"recipe": selected_recipe})
