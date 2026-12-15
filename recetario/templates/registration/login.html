@@ -1,11 +1,36 @@
-{% extends "base.html" %}
-{% block title %}Log in{% endblock %}
-{% block content %}
-<h2>Log in</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Log in</button>
-</form>
-<p>No account yet? <a href="{% url 'register' %}">Sign up</a></p>
+{% extends 'base.html' %}
+{% block contenido_dinamico %}
+    <h2>User Login</h2>
+    <form method="post">
+        {% csrf_token %}
+
+        {# Error general (ej: usuario o contraseña incorrectos) #}
+        {% if form.non_field_errors %}
+            <div style="color: red;">
+            <p>Wrong username or password. Try again.</p>
+            {# Si prefieres el mensaje exacto de Django, usa: {{ form.non_field_errors }} #}
+            </div>
+        {% endif %}
+
+        <div>
+            <label for="id_username">User:</label>
+            {{ form.username }}
+            {# Error específico del campo usuario (ej: campo vacío) #}
+            {% if form.username.errors %}
+            <span style="color: red;">{{ form.username.errors|striptags }}</span>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="id_password">Password:</label>
+            {{ form.password }}
+            {# Error específico del campo contraseña #}
+            {% if form.password.errors %}
+            <span style="color: red;">{{ form.password.errors|striptags }}</span>
+            {% endif %}
+        </div>
+
+        <button type="submit">Log in</button>
+    </form>
+    <a href="{% url 'registro' %}">Not a member yet? Create an account here</a>
 {% endblock %}
