@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.forms import inlineformset_factory
 
-from .models import Recipe, RecipeIngredient, User
+from .models import Profile, Recipe, RecipeIngredient, User
 
 # Nos aseguramos de controlar las imagenes subidas:
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
@@ -13,6 +13,14 @@ class UsernameForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["username"]
+        labels = {"username": "Login username"}
+
+
+class ProfilenameForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["name"]
+        labels = {"name": "Display name"}
 
 
 class CustomLoginForm(AuthenticationForm):
