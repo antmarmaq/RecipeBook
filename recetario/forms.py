@@ -2,44 +2,47 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.forms import inlineformset_factory
 
-from .models import Profile, Recipe, RecipeIngredient, User, Category
+from .models import Category, Profile, Recipe, RecipeIngredient, User
+
 
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ['name']
+        fields = ["name"]
+
 
 class RecipeForm(forms.ModelForm):
     file = forms.FileField(label="Select a file")
 
     class Meta:
         model = Recipe
-        fields = ['name', 'user', 'categories', 'ingredients', 'instructions']
+        fields = ["name", "user", "categories", "ingredients", "instructions"]
+
 
 class UsernameForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ['username']
-        labels = {'username': 'Login username'}
+        fields = ["username"]
+        labels = {"username": "Login username"}
 
 
 class ProfilenameForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['name']
-        labels = {'name': 'Display name'}
+        fields = ["name"]
+        labels = {"name": "Display name"}
 
 
 class CustomLoginForm(AuthenticationForm):
     error_messages = {
-        'invalid_login': 'Your credentials do not match any existing account.',
-        'inactive': 'This account is deactivated.',
+        "invalid_login": "Your credentials do not match any existing account.",
+        "inactive": "This account is deactivated.",
     }
 
 
 class CustomRegisterForm(UserCreationForm):
     error_messages = {
-        'password_mismatch': 'The passwords do not match.',
+        "password_mismatch": "The passwords do not match.",
     }
 
     def __init__(self, *args, **kwargs):

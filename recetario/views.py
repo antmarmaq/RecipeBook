@@ -64,6 +64,7 @@ def view_delete_category(request, category_id):
         return redirect('categories')
     return render(request, 'categories/confirm_delete.html')
 
+
 # VISTAS DE LAS RECETAS:
 def view_recipes_list(request):
     """Vista de la lista de todas las recetas"""
