@@ -7,27 +7,32 @@
 </head>
 <body>
     <header>
+      <nav class="navbar">
+        <div class="nav-left">
+          <a href="{% url 'home' %}" class="logo">🍳 TRB</a>
+        </div>
+
         <h1><a href="/"><span>🍳</span>The Recipe Book</a></h1>
-        <nav>
-            <ul>
-                <li><a href="/recipes/">Recipes</a></li>
-                <li><a href="/categories/">Categories</a></li>
-                {% if user.is_authenticated %}
-                    <li>
-                        <form action="{% url 'logout' %}" method="post">
-                            {% csrf_token %}
-                            <button type="submit">Log out</button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li><a href="{% url 'login' %}">Log in</a></li>
-                    <li><a href="{% url 'register' %}">Sign up</a></li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% if user.is_authenticated %}
-            Hola, {{ user.username }}!
-        {% endif %}
+        <div class="nav-right">
+          {% if user.is_authenticated %}
+          <!-- Si el usuario esta conectado se muestra el menu en la esquina derecha -->
+            <details class="user-menu">
+              <summary>👤 {{ user.username }}</summary>
+              <div class="menu">
+                <a href="{% url 'view_profile' %}"> My profile</a>
+                <form action="{% url 'logout' %}" method="post">
+                  {% csrf_token %}
+                  <button type="submit">Log out</button>
+                </form>
+              </div>
+            </details>
+          {% else %}
+          <!-- Si no, mostramos los botones para hacer log in o sign up -->
+            <a href="{% url 'login' %}">Log in</a>
+            <a href="{% url 'register' %}">Sign up</a>
+          {% endif %}
+        </div>
+      </nav>
     </header>
     <main>
         <!-- AQUÍ INYECTAMOS UN AGUJERO NEGRO QUE RELLENARÁN OTROS ARCHIVOS HTML -->
