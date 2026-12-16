@@ -5,11 +5,5 @@ from .models import *
 
 admin.site.register(User, UserAdmin)
 admin.site.register(
-    [Profile, Category, Ingredient, Recipe, RecipeIngredient, Rating, Comment]
+    [Profile, Category, Ingredient, Recipe, RecipeIngredient, Rating]
 )
-
-
-@admin.register(Report)
-class ReportAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "recipe", "reason", "created_at", "resolved")
-    list_filter = ("resolved", "reason")

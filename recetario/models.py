@@ -22,18 +22,6 @@ class User(AbstractUser):
 
 
 # Create your models here.
-class Profile(BaseModel):
-    """tabla de perfiles de usuarios"""
-
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile"
-    )
-    name = models.CharField(max_length=30)
-
-    def __str__(self):
-        return self.name
-
-
 class Category(BaseModel):
     name = models.CharField(max_length=20)
 
@@ -45,6 +33,18 @@ class Category(BaseModel):
 
 
 class Ingredient(BaseModel):
+    name = models.CharField(max_length=30)
+
+    def __str__(self):
+        return self.name
+
+    
+class Profile(BaseModel):
+    """tabla de perfiles de usuarios"""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile"
+    )
     name = models.CharField(max_length=30)
 
     def __str__(self):
@@ -114,54 +114,3 @@ class Rating(BaseModel):
                 fields=["recipe", "user"], name="unique_recipe_rating"
             )
         ]
-
-
-class Comment(BaseModel):
-    recipe = models.ForeignKey(
-        Recipe, on_delete=models.CASCADE, related_name="comments"
-    )
-
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments"
-    )
-
-    text = models.TextField(max_length=1000)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        """Ordena los comentarios priorizando el más reciente"""
-
-        ordering = ["-created_at"]  # noqa: RUF012
-
-    def __str__(self):
-        return f"{self.user} on {self.recipe}"
-
-
-class Report(BaseModel):
-    """Los usuarios pueden denunciar recetas inapropiadas"""
-
-    class Reason(models.TextChoices):
-        SPAM = "SP", "Spam"
-        INAPPROPRIATE_CONTENT = "IC", "Inappropriate content"
-        COPYRIGHT = "CP", "Stolen from someone else"
-        OTHER = "OT", "Other"
-
-    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="reports")
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reports"
-    )
-    reason = models.CharField(max_length=20, choices=Reason.choices)
-    details = models.TextField(max_length=1000, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    resolved = models.BooleanField(default=False)
-
-    class Meta:
-        constraints = [  # noqa: RUF012
-            models.UniqueConstraint(
-                fields=["recipe", "user"], name="unique_recipe_report"
-            )
-        ]
-
-    def __str__(self):
-        return f"{self.user} reported {self.recipe} for {self.reason}"
