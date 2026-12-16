@@ -37,6 +37,6 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("profile/", views.view_profile, name="view_profile"),
     path("recipes/", views.view_recipes_list, name="recipes"),
-    path("recipes/<uuid:recipe_id>/", views.view_recipe, name="recipe_detail"),
-    path("recipes/<uuid:recipe_id>/image/", views.recipe_image, name="recipe_image"),
+    path("recipes/<uuid:recipe_id>/", views.view_recipe_detail, name="recipe_detail"),
+    path("recipes/<uuid:recipe_id>/image/", views.view_show_image, name="recipe_image"),
 ]
