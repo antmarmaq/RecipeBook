@@ -111,8 +111,25 @@ def view_new_recipe(request):
         form = RecipeForm()
 
     return render(request, 'recipes/form.html', {'form': form})
-        
 
+@login_required
+def view_edit_recipe(request, recipe_id):
+    """View to edit a recipe"""
+    old_recipe = get_object_or_404(Recipe, id=recipe_id)
+    if request.method =="POST":
+        form = RecipeForm(request.POST, instance=old_recipe)
+        if form.is_valid():
+            form.save()
+            return redirect('detail', recipe_id=old_recipe.id)
+
+    else:
+        form = RecipeForm(instance=old_recipe)
+    return render(request, 'recipes/form.html')
+
+@login_required
+def view_delete_recipe(request, recipe_id):
+    """View to delete a recipe"""
+            
 # VISTAS DEL PERFIL:
 @login_required
 def view_profile(request):
