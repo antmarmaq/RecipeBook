@@ -6,11 +6,12 @@
         <li>
           Rating:
           {% with avg=recipe.average_rating %}
-            {% if avg is not Nont %}
+            {% if avg is not None %}
               ⭐ {{ avg|floatformat:1 }} / 5
             {% else %}
               No ratings yet
-            {% endwith %}
+            {% endif %}
+          {% endwith %}
         </li>
         {% if recipe.categories.all %}
           <li>
@@ -21,7 +22,7 @@
       </ul>
 
       {% if recipe.image_mime %}
-        <img src="{% url 'recipe_image' id_recipe=recipe.id %}" alt="{{ recipe.name }}" class="recipe-image">
+        <img src="{% url 'recipe_image' recipe_id=recipe.id %}" alt="{{ recipe.name }}" class="recipe-image">
       {% endif %}
 
       <h3>Ingredients</h3>
