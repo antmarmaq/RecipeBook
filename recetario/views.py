@@ -37,7 +37,9 @@ def view_show_image(request, recipe_id):
 # Ver perfil de usuario
 @login_required
 def view_profile(request):
-    profile = Profile.objects.get_or_create(
+    # Cambiamos la estrategia para que los superusuarios o usuarios creados por ellos creen un perfil automaticamente
+    # get_or_create devuelve una tupla de la cual solo necesitamos el primer valor
+    profile, _ = Profile.objects.get_or_create(
         user=request.user, defaults={"name": request.user.username[:30]}
     )
     my_recipes = request.user.recipes.defer("image_base64")
