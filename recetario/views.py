@@ -7,7 +7,7 @@ from django.db.models import Avg
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import CustomRegisterForm, RecipeForm, RecipeIngredientFormSet
+from .forms import CustomRegisterForm, UsernameForm
 from .models import Profile, Recipe
 
 
@@ -52,6 +52,21 @@ def view_profile(request):
     )
 
 
+# Editar perfil
+@login_required
+def edit_profile(request):
+    old_user = request.user
+    if request.method == "POST":
+        form = UsernameForm(request.POST, instance=old_user)
+        if form.is_valid():
+            form.save()
+            return redirect("view_profile")
+    else:
+        form = UsernameForm(instance=old_user)
+    return render(request, "profiles/form.html", {"form": form})
+
+
+# Registrarse
 def register(request):
     if request.method == "POST":
         form = CustomRegisterForm(request.POST)
