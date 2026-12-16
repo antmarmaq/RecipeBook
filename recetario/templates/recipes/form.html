@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block dynamic_content %}
+<form method="POST">
+    {% csrf_token %} <!-- ESCUDO ANTI-HACKERS OBLIGATORIO -->
+    {{ form.as_p }}  <!-- Imprimir todos los inputs en forma de Párrafos -->
+    <button type="submit">Save</button>
+</form>
+{% endblock %}
