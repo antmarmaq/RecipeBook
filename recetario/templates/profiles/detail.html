@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block dynamic_content %}
-    <h2>My profile</h2>
+    <h2>My profile
+        <a href="{% url 'edit_profile' %}" class="btn">Edit Profile</a>
+    </h2>
+   
     <ul>
         <li>Name: {{ profile.name }}</li>
         <li>Username: {{ user.username }}</li>
