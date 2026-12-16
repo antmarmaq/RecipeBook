@@ -27,7 +27,8 @@
                     </td>
                     <td class="text-center">
                         <a href="{% url 'recipe_detail' recipe_id=recipe.id %}">🔎</a>
-                        
+                        {% if user == recipe.user or user.is_superuser %}
+                        # Continuar en casa
                     </td>
                 </tr>
                 {% endfor %}
