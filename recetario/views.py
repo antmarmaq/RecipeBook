@@ -93,6 +93,7 @@ def view_show_image(request, recipe_id):
 
 @login_required
 def view_new_recipe(request):
+    """Vista para crear una receta nueva"""
     if request.method == "POST":
         form = RecipeForm(request.POST, request.FILES)
         if form.is_valid():
@@ -114,7 +115,7 @@ def view_new_recipe(request):
 
 @login_required
 def view_edit_recipe(request, recipe_id):
-    """View to edit a recipe"""
+    """Vista para editar una receta"""
     old_recipe = get_object_or_404(Recipe, id=recipe_id)
     if request.method =="POST":
         form = RecipeForm(request.POST, instance=old_recipe)
@@ -128,7 +129,12 @@ def view_edit_recipe(request, recipe_id):
 
 @login_required
 def view_delete_recipe(request, recipe_id):
-    """View to delete a recipe"""
+    """Vista para borrar una receta"""
+    recipe = get_object_or_404(Recipe, id=recipe_id)
+    if request.method == "POST":
+        recipe.delete()
+        return redirect('recipes')
+    return render(request, 'recipes/confirm_delete.html', {'recipe': recipe})
             
 # VISTAS DEL PERFIL:
 @login_required

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block dynamic_content %}
+<form method="POST">
+    {% csrf_token %} <!-- ESCUDO ANTI-HACKERS OBLIGATORIO -->
+    <p>
+        Are you sure you want to delete the category: "{{ category.name }}"?
+    </p>
+    <a href="/categories/" class="btn btn-secondary">Cancel</a>
+    <button type="submit">Confirm</button>
+</form>
+{% endblock %}
