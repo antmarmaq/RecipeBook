@@ -24,7 +24,6 @@ from recetario.forms import CustomLoginForm
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", views.home, name="home"),
     path("register/", views.register, name="register"),
     path(
         "login/",
@@ -35,8 +34,6 @@ urlpatterns = [
         name="login",
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
-    path("recipes/", views.list_recipes, name="list_recipes"),
-    path("recipes/new/", views.create_recipe, name="create_recipe"),
-    path("recipes/<uuid:recipe_id>/", views.view_recipe, name="view_recipe"),
-    path("recipes/<uuid:recipe_id>/image/", views.recipe_image, name="recipe_image"),
+    path("", views.home, name="home"),
+    path("profile/", views.view_profile, name="view_profile"),
 ]

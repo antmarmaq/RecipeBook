@@ -1,7 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.forms import inlineformset_factory
-from .models import Recipe, User, RecipeIngredient
+
+from .models import Recipe, RecipeIngredient, User
 
 # Nos aseguramos de controlar las imagenes subidas:
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
@@ -11,11 +12,12 @@ RecipeIngredientFormSet = inlineformset_factory(
     Recipe,
     RecipeIngredient,
     fields=["ingredient", "quantity"],
-    extra = 0,
+    extra=0,
     min_num=1,
     validate_min=True,
-    can_delete=False
+    can_delete=False,
 )
+
 
 class RecipeForm(forms.ModelForm):
     image = forms.FileField(required=False, label="Image")
@@ -47,14 +49,14 @@ class CategoryForm(forms.ModelForm):
 
 class CustomLoginForm(AuthenticationForm):
     error_messages = {  # noqa: RUF012
-        "invalid_login": "Las credenciales no coinciden con ninguna cuenta.",
-        "inactive": "Esta cuenta está desactivada.",
+        "invalid_login": "Your credentials do not match any existing account.",
+        "inactive": "This account is deactivated.",
     }
 
 
 class CustomRegisterForm(UserCreationForm):
     error_messages = {  # noqa: RUF012
-        "password_mismatch": "Las contraseñas no coinciden.",
+        "password_mismatch": "The passwords do not match.",
     }
 
     class Meta(UserCreationForm.Meta):
@@ -64,6 +66,6 @@ class CustomRegisterForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].error_messages = {
-            "unique": "Ese nombre de usuario ya está ocupado.",
-            "required": "Debes elegir un nombre de usuario.",
+            "unique": "This username is already taken.",
+            "required": "You must choose a username.",
         }
