@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block dynamic_content %}
+    <h2>
+        Categories list
+        {% if perms.recipes.edit_category %}
+            <a href="/category/new/" class="btn btn-primary">+</a>
+        {% endif %}
+    </h2>
+    
+    {% if categories|length == 0 %}
+        <p>There are no categories.</p>
+    {% else %}
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Actions</th>
+            </tr>
+            {% for category in categories %}
+            <tr>
+                <td>{{ category.name }}</td>
+                <td class="text-center">
+                    <a href="/category/{{ elemento.id }}/">👁</a>
+                    {% if perms.recipes.change_category %}
+                        <a href="/category/{{ category.id }}/edit/">✏️</a>
+                    {% endif %}
+                    {% if perms.catalogo.delete_categoria %}
+                        <a href="/categories/{{ category.id }}/delete/">🗑️</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        <p class="text-center">Total of {{ categories|length }} Categories</p>
+    {% endif %}
+{% endblock %}
