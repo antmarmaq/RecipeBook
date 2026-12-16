@@ -8,11 +8,11 @@
 <body>
     <header>
       <nav class="navbar">
+        
         <div class="nav-left">
           <a href="{% url 'home' %}" class="logo">🍳 TRB</a>
         </div>
 
-        <h1><a href="/"><span>🍳</span>The Recipe Book</a></h1>
         <div class="nav-right">
           {% if user.is_authenticated %}
           <!-- Si el usuario esta conectado se muestra el menu en la esquina derecha -->
