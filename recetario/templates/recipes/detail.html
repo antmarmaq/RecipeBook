@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block dynamic_content %}
+    <h2>{{ recipe.name }}</h2>
+    <ul>
+        <li>Author: {{ recipe.user.username }}</li>
+        <li>
+          Rating:
+          {% with avg=recipe.average_rating %}
+            {% if avg is not Nont %}
+              ⭐ {{ avg|floatformat:1 }} / 5
+            {% else %}
+              No ratings yet
+            {% endwith %}
+        </li>
+        {% if recipe.categories.all %}
+          <li>
+            Categories:
+            {% for category in recipe.categories.all %}{{ category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </li>
+        {% endif %}
+      </ul>
+
+      {% if recipe.image_mime %}
+        <img src="{% url 'recipe_image' id_recipe=recipe.id %}" alt="{{ recipe.name }}" class="recipe-image">
+      {% endif %}
+
+      <h3>Ingredients</h3>
+      <ul>
+        {% for item in recipe.recipeingredient_set.all %}
+          <li>{{ item.ingredient.name }}: {{ item.quantity }}</li>
+        {% empty %}
+          <li>No ingredients listed</li>
+        {% endfor %}
+      </ul>
+
+      <h3>Instructions</h3>
+      {{ recipe.instructions|linebreaks }}
+{% endblock %}

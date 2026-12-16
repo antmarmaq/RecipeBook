@@ -15,10 +15,31 @@ def home(request):
     return render(request, "home.html")
 
 
+def view_recipes_list(request):
+    all_recipes = Recipe.objects.all()
+    return render(request, "recipes/list.html", {"recipes": all_recipes})
+
+
+def view_recipe_detail(request, recipe_id):
+    selected_recipe = get_object_or_404(Recipe, id=recipe_id)
+    return render(request, "recipes/detail.html", {"recipe": selected_recipe})
+
+
+def view_show_image(request, recipe_id):
+    recipe = get_object_or_404(Recipe, id=recipe_id)
+    if recipe.image_base64:
+        content_bytes = base64.b64decode(recipe.image_base64)
+        return HttpResponse(content_bytes, content_type=recipe.image_mime)
+    else:
+        return HttpResponse("This recipe doesn't have an image", status=404)
+
+
 # Ver perfil de usuario
 @login_required
 def view_profile(request):
-    profile = get_object_or_404(Profile, user=request.user)
+    profile = Profile.objects.get_or_create(
+        user=request.user, defaults={"name": request.user.username[:30]}
+    )
     my_recipes = request.user.recipes.defer("image_base64")
     return render(
         request, "profiles/detail.html", {"profile": profile, "recipes": my_recipes}

@@ -13,6 +13,12 @@ body {
     justify-content: space-between;
     min-height: 100vh;
 }
+/* Logo */
+.logo-img {
+    height: 2.5rem;
+    display: block;
+    image-rendering: pixelated;
+}
 
 /* Barra superior */
 header {
