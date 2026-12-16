@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block dynamic_content %}
+    <h2>    
+        Recipes List
+    </h2>
+    
+        {% if recipes|length == 0 %}
+            <p>There are no recipes.</p>
+        {% else %}
+            <table>
+                <tr>
+                    <th>Recipe</th>
+                    <th>Author</th>
+                    <th>Rating</th>
+                    <th>Actions</th>
+                </tr>
+                {% for recipe in recipes %}
+                <tr>
+                    <td>{{ recipe.name }}</td>
+                    <td class="text-center">{{ recipe.user.username }}</td>
+                    <td class="text-center">
+                        {% if recipe.avg_rating is not None %}
+                            ⭐ {{ recipe.avg_rating|floatformat:1 }}
+                        {% else %}
+                            No ratings yet
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <a href="{% url 'recipe_detail' recipe_id=recipe.id %}">🔎</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            <p class="text-center">Hay {{ libros|length }} libros en el catálogo.</p>
+        {% endif %}
+{% endblock %}

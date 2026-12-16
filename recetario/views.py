@@ -16,7 +16,11 @@ def home(request):
 
 
 def view_recipes_list(request):
-    all_recipes = Recipe.objects.all()
+    all_recipes = (
+        Recipe.objects.defer("image_base64")
+        .select_related("user")
+        .annotate(avg_rating=Avg("ratings__score"))
+    )
     return render(request, "recipes/list.html", {"recipes": all_recipes})
 
 
