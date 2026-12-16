@@ -1,7 +1,7 @@
 import base64
 
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models import Avg
 from django.http import Http404, HttpResponse
@@ -16,8 +16,53 @@ def view_home(request):
     return render(request, "home.html")
 
 # VISTAS DE LAS CATEGORÍAS:
+def view_categories_list(request):
+    """Vista ver todas las categorías"""
+    all_categories = Category.objects.all()
+    return render(request, 'categories/list.html', {'categories': all_categories})
+
+def view_category_detail(request, category_id):
+    """Vista de ver una categoría en concreto"""
+    selected_category = get_object_or_404(Category, id= category_id)
+    return render(request, 'categories/detail.html', {'category', selected_category})
+
+@login_required
+def view_new_category(request):
+    """Vista para crear una nueva categoría"""
+    if request.method == "POST":
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('categories')
+
+    else:
+        form = CategoryForm()
+
+    return render(request, 'categories/form.html', {'form': form})
 
 
+@permission_required('recetario.change_category', raise_exception=True)
+def view_edit_category(request, category_id):
+    """Vista para editar una categoría"""
+    old_category = get_object_or_404(Category, id=category_id)
+    if request.method == "POST":
+        form = CategoryForm(request.POST, instance=old_category)
+        if form.is_valid():
+            form.save()
+            return redirect('category_detail', category_id=old_category.id)
+        else:
+            form = CategoryForm(instance=old_category)
+        return render(request, 'categories/form.html', {'form': form})
+
+
+@permission_required('recetario.delete_category', raise_exception=True)
+def view_delete_category(request, category_id):
+    """Vista para borrar una categoría"""
+    category = get_object_or_404(CategoryForm, id=category_id)
+    if request.method == "POST":
+        category.delete()
+        return redirect('categories')
+    return render(request, 'categories/confirm_delete.html')
 
 # VISTAS DE LAS RECETAS:
 def view_recipes_list(request):
