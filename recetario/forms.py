@@ -22,7 +22,7 @@ class RecipeForm(forms.ModelForm):
 
     class Meta:
         model = Recipe
-        fields = ["name", "user", "categories", "ingredients", "instructions"]
+        fields = ["name", "categories", "ingredients", "instructions"]
 
 
 class UsernameForm(forms.ModelForm):

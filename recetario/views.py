@@ -103,6 +103,7 @@ def view_new_recipe(request):
         form = RecipeForm(request.POST, request.FILES)
         if form.is_valid():
             instance = form.save(commit=False)
+            instance.user = request.user  # The author is always the logged account
 
             uploaded_file = request.FILES["file"]
             file_bytes = uploaded_file.read()
@@ -111,6 +112,7 @@ def view_new_recipe(request):
             instance.base64_content = base64_str
             instance.image_mime = uploaded_file.content_type
             instance.save()
+            form.save_m2m()
             return redirect("home")
 
     else:
@@ -122,12 +124,12 @@ def view_new_recipe(request):
 @login_required
 def view_edit_recipe(request, recipe_id):
     """Vista para editar una receta"""
-    old_recipe = get_object_or_404(Recipe, id=recipe_id)
+    old_recipe = get_object_or_404(Recipe, id=recipe_id, user=request.user)
     if request.method == "POST":
         form = RecipeForm(request.POST, instance=old_recipe)
         if form.is_valid():
             form.save()
-            return redirect("detail", recipe_id=old_recipe.id)
+            return redirect("recipe_detail", recipe_id=old_recipe.id)
 
     else:
         form = RecipeForm(instance=old_recipe)
@@ -137,7 +139,7 @@ def view_edit_recipe(request, recipe_id):
 @login_required
 def view_delete_recipe(request, recipe_id):
     """Vista para borrar una receta"""
-    recipe = get_object_or_404(Recipe, id=recipe_id)
+    recipe = get_object_or_404(Recipe, id=recipe_id, user=request.user)
     if request.method == "POST":
         recipe.delete()
         return redirect("recipes")
