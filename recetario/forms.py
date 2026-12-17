@@ -2,12 +2,18 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.forms import inlineformset_factory
 
-from .models import Category, Profile, Recipe, RecipeIngredient, User
+from .models import Category, Ingredient, Profile, Recipe, User
 
 
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
+        fields = ["name"]
+
+
+class IngredientForm(forms.Modelform):
+    class Meta:
+        model = Ingredient
         fields = ["name"]
 
 

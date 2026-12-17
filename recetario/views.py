@@ -4,10 +4,17 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models import Avg
-from django.http import Http404, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import CategoryForm, CustomRegisterForm, ProfilenameForm, UsernameForm, RecipeForm
+from .forms import (
+    CategoryForm,
+    CustomRegisterForm,
+    IngredientForm,
+    ProfilenameForm,
+    RecipeForm,
+    UsernameForm,
+)
 from .models import Category, Ingredient, Profile, Recipe
 
 
@@ -15,33 +22,30 @@ def view_home(request):
     """Vista de la pantalla de inicio."""
     return render(request, "home.html")
 
+
 # VISTAS DE LAS CATEGORÍAS:
 def view_categories_list(request):
     """Vista ver todas las categorías"""
     all_categories = Category.objects.all()
-    return render(request, 'categories/list.html', {'categories': all_categories})
+    return render(request, "categories/list.html", {"categories": all_categories})
 
-def view_category_detail(request, category_id):
-    """Vista de ver una categoría en concreto"""
-    selected_category = get_object_or_404(Category, id= category_id)
-    return render(request, 'categories/detail.html', {'category', selected_category})
 
-@login_required
+@permission_required("recetario.add_category", raise_exception=True)
 def view_new_category(request):
     """Vista para crear una nueva categoría"""
     if request.method == "POST":
         form = CategoryForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('categories')
+            return redirect("categories")
 
     else:
         form = CategoryForm()
 
-    return render(request, 'categories/form.html', {'form': form})
+    return render(request, "categories/form.html", {"form": form})
 
 
-@permission_required('recetario.change_category', raise_exception=True)
+@permission_required("recetario.change_category", raise_exception=True)
 def view_edit_category(request, category_id):
     """Vista para editar una categoría"""
     old_category = get_object_or_404(Category, id=category_id)
@@ -49,20 +53,20 @@ def view_edit_category(request, category_id):
         form = CategoryForm(request.POST, instance=old_category)
         if form.is_valid():
             form.save()
-            return redirect('category_detail', category_id=old_category.id)
+            return redirect("categories")
         else:
             form = CategoryForm(instance=old_category)
-        return render(request, 'categories/form.html', {'form': form})
+        return render(request, "categories/form.html", {"form": form})
 
 
-@permission_required('recetario.delete_category', raise_exception=True)
+@permission_required("recetario.delete_category", raise_exception=True)
 def view_delete_category(request, category_id):
     """Vista para borrar una categoría"""
     category = get_object_or_404(CategoryForm, id=category_id)
     if request.method == "POST":
         category.delete()
-        return redirect('categories')
-    return render(request, 'categories/confirm_delete.html')
+        return redirect("categories")
+    return render(request, "categories/confirm_delete.html")
 
 
 # VISTAS DE LAS RECETAS:
@@ -100,33 +104,35 @@ def view_new_recipe(request):
         if form.is_valid():
             instance = form.save(commit=False)
 
-            uploaded_file = request.FILES['file']
+            uploaded_file = request.FILES["file"]
             file_bytes = uploaded_file.read()
-            base64_str =    base64.b64encode(file_bytes).decode('utf-8')
+            base64_str = base64.b64encode(file_bytes).decode("utf-8")
 
             instance.base64_content = base64_str
             instance.image_mime = uploaded_file.content_type
             instance.save()
-            return redirect('home')
+            return redirect("home")
 
     else:
         form = RecipeForm()
 
-    return render(request, 'recipes/form.html', {'form': form})
+    return render(request, "recipes/form.html", {"form": form})
+
 
 @login_required
 def view_edit_recipe(request, recipe_id):
     """Vista para editar una receta"""
     old_recipe = get_object_or_404(Recipe, id=recipe_id)
-    if request.method =="POST":
+    if request.method == "POST":
         form = RecipeForm(request.POST, instance=old_recipe)
         if form.is_valid():
             form.save()
-            return redirect('detail', recipe_id=old_recipe.id)
+            return redirect("detail", recipe_id=old_recipe.id)
 
     else:
         form = RecipeForm(instance=old_recipe)
-    return render(request, 'recipes/form.html')
+    return render(request, "recipes/form.html")
+
 
 @login_required
 def view_delete_recipe(request, recipe_id):
@@ -134,9 +140,51 @@ def view_delete_recipe(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
     if request.method == "POST":
         recipe.delete()
-        return redirect('recipes')
-    return render(request, 'recipes/confirm_delete.html', {'recipe': recipe})
-            
+        return redirect("recipes")
+    return render(request, "recipes/confirm_delete.html", {"recipe": recipe})
+
+
+# VISTAS DE INGREDIENTES
+def view_ingredients_list(request):
+    """Vista de la lista de todos los ingredientes"""
+    all_ingredients = Recipe.objects.all()
+    return render(request, "ingredients/list.html", {"recipes": all_ingredients})
+
+
+@permission_required("recetario.add_ingredient", raise_exception=True)
+def view_new_ingredient(request):
+    """Vista para crear un nuevo ingrediente"""
+    if request.method == "POST":
+        form = IngredientForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("ingredients")
+
+
+@permission_required("recetario.change_ingredient", raise_exception=True)
+def view_edit_ingredient(request, ingredient_id):
+    """Vista para editar un ingrediente existente"""
+    old_ingrredient = get_object_or_404(Ingredient, id=ingredient_id)
+    if request.method == "POST":
+        form = IngredientForm(request.POST, instance=old_ingrredient)
+        if form.is_valid():
+            form.save()
+            return redirect("ingredients")
+        else:
+            form = CategoryForm(instance=old_ingrredient)
+        return render(request, "ingredients/form.html", {"form": form})
+
+
+@permission_required("recetario.delete_ingredient", raise_exception=True)
+def view_deleteingredient(request, ingredient_id):
+    """Vista para borrar un ingrediente"""
+    ingredient = get_object_or_404(request, ingredient_id)
+    if request.method == "POST":
+        ingredient.delete()
+        return redirect("ingredients")
+    return render(request, "ingredients/confirm_delete.html")
+
+
 # VISTAS DEL PERFIL:
 @login_required
 def view_profile(request):
@@ -146,7 +194,7 @@ def view_profile(request):
     )
     my_recipes = request.user.recipes.defer("image_base64")
     return render(
-        request, 'profiles/detail.html', {'profile': profile, 'recipes': my_recipes}
+        request, "profiles/detail.html", {"profile": profile, "recipes": my_recipes}
     )
 
 
@@ -161,14 +209,14 @@ def edit_profile(request):
             with transaction.atomic():
                 user_form.save()
                 profile_form.save()
-                return redirect('view_profile')
+                return redirect("view_profile")
     else:
         user_form = UsernameForm(instance=request.user)
         profile_form = ProfilenameForm(instance=profile)
     return render(
         request,
-        'profiles/form.html',
-        {'user_form': user_form, 'profile_form': profile_form},
+        "profiles/form.html",
+        {"user_form": user_form, "profile_form": profile_form},
     )
 
 
@@ -181,7 +229,7 @@ def register(request):
             user = form.save()
             Profile.objects.create(user=user, name=user.username[:30])
             login(request, user)
-            return redirect('home')
+            return redirect("home")
     else:
         form = CustomRegisterForm()
-    return render(request, 'registration/register.html', {'form': form})
+    return render(request, "registration/register.html", {"form": form})
