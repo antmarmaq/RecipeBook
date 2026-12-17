@@ -34,6 +34,9 @@
         {% endfor %}
       </ul>
 
+      {% if user == recipe.user or user.is_superuser %}
+      <a href="/recipes/{{ recipe.id }}/delete">🗑️</a>
+
       <h3>Instructions</h3>
       {{ recipe.instructions|linebreaks }}
 {% endblock %}
