@@ -1,5 +1,8 @@
 {% extends 'base.html' %}
 {% block dynamic_content %}
     <h2>Welcome to the Recipe Book</h2>
-    <p class="text-center">Explore the recipes of other users</p>
+    {% if user.is_authenticated %}
+    <a href="/recipes/new">Share your Recipe!</a>
+    {% endif %}
+    <p class="text-center">Explore the recipes of other users:</p>
 {% endblock %}

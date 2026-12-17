@@ -13,9 +13,10 @@ from .forms import (
     IngredientForm,
     ProfilenameForm,
     RecipeForm,
+    RecipeIngredientForm,
     UsernameForm,
 )
-from .models import Category, Ingredient, Profile, Recipe
+from .models import Category, Ingredient, Profile, Recipe, RecipeIngredient
 
 
 def view_home(request):
@@ -207,6 +208,7 @@ def edit_profile(request):
     if request.method == "POST":
         user_form = UsernameForm(request.POST, instance=request.user)
         profile_form = ProfilenameForm(request.POST, instance=profile)
+        # Al ser más de un formulario que se pueden guardar a la vez, usamos transaction.atomic()
         if user_form.is_valid() and profile_form.is_valid():
             with transaction.atomic():
                 user_form.save()

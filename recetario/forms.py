@@ -2,27 +2,54 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.forms import inlineformset_factory
 
-from .models import Category, Ingredient, Profile, Recipe, User
+from .models import Category, Ingredient, Profile, Recipe, RecipeIngredient, User
 
 
 class CategoryForm(forms.ModelForm):
+    """Formulario de nueva categoría"""
+
     class Meta:
         model = Category
         fields = ["name"]
 
 
 class IngredientForm(forms.ModelForm):
+    """Formulario de nuevos ingredientes"""
+
     class Meta:
         model = Ingredient
         fields = ["name"]
 
 
 class RecipeForm(forms.ModelForm):
+    """Formulario de nueva receta"""
+
     file = forms.FileField(label="Select a file")
 
     class Meta:
         model = Recipe
-        fields = ["name", "categories", "ingredients", "instructions"]
+        fields = ["name", "ingredients", "instructions", "categories"]
+
+
+class RecipeIngredientForm(forms.ModelForm):
+    """Formulario para los ingredientes y las cantidades de una receta"""
+
+    class Meta:
+        model = RecipeIngredient
+        fields = ["ingredient", "quantity"]
+
+
+"""Definición del formset para el formulario de ingredientes y cantidades de una receta
+ya que son multiples formularios en línea en lugar de formularios individuales"""
+RecipeIngredientFormSet = inlineformset_factory(
+    Recipe,
+    RecipeIngredient,
+    form=RecipeIngredientForm,
+    extra=1,
+    can_delete=True,
+    min_num=1,
+    validate_min=True,
+)
 
 
 class UsernameForm(forms.ModelForm):
