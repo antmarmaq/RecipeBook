@@ -11,7 +11,7 @@ class CategoryForm(forms.ModelForm):
         fields = ["name"]
 
 
-class IngredientForm(forms.Modelform):
+class IngredientForm(forms.ModelForm):
     class Meta:
         model = Ingredient
         fields = ["name"]
