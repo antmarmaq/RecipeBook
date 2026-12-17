@@ -2,6 +2,25 @@
 {% block dynamic_content %}
 <form method="POST">
     {% csrf_token %} <!-- ESCUDO ANTI-HACKERS OBLIGATORIO -->
+    <h3>Ingredients</h3>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    
+    <div id="ingredient-forms">
+      {% for form in formset %}
+        <div class="ingredient-row">
+          {{ form.id }}
+          {{ form.ingredient }} {{ form.quantity }}
+          {% if form.instance.id %}
+            {{ form.DELETE }} Remove
+          {% endif %}
+          {{ form.errors }}
+        </div>
+      {% endfor %}
+    </div>
+
+    <button type="button" id="add-ingredient">➕</button>
+
     {{ form.as_p }}  <!-- Imprimir todos los inputs en forma de Párrafos -->
     <button type="submit">Save</button>
 </form>

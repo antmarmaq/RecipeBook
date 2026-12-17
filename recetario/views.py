@@ -13,10 +13,10 @@ from .forms import (
     IngredientForm,
     ProfilenameForm,
     RecipeForm,
-    RecipeIngredientForm,
+    RecipeIngredientFormSet,
     UsernameForm,
 )
-from .models import Category, Ingredient, Profile, Recipe, RecipeIngredient
+from .models import Category, Ingredient, Profile, Recipe
 
 
 def view_home(request):
@@ -102,24 +102,32 @@ def view_new_recipe(request):
     """Vista para crear una receta nueva"""
     if request.method == "POST":
         form = RecipeForm(request.POST, request.FILES)
-        if form.is_valid():
-            instance = form.save(commit=False)
-            instance.user = request.user  # The author is always the logged account
+        formset = RecipeIngredientFormSet(request.POST)
+        if form.is_valid() and formset.is_valid():
+            # Guardamos muchos formularios a la vez
+            with transaction.atomic():
+                instance = form.save(commit=False)
+                instance.user = request.user  # The author is always the logged account
 
-            uploaded_file = request.FILES["file"]
-            file_bytes = uploaded_file.read()
-            base64_str = base64.b64encode(file_bytes).decode("utf-8")
+                uploaded_file = request.FILES["file"]
+                file_bytes = uploaded_file.read()
+                base64_str = base64.b64encode(file_bytes).decode("utf-8")
 
-            instance.base64_content = base64_str
-            instance.image_mime = uploaded_file.content_type
-            instance.save()
-            form.save_m2m()
-            return redirect("home")
+                instance.base64_content = base64_str
+                instance.image_mime = uploaded_file.content_type
+                instance.save()
+                form.save()
+
+                formset.instance = instance
+                formset.save()
+
+                return redirect("recipe_detail", id=instance.id)
 
     else:
         form = RecipeForm()
+        formset = RecipeIngredientFormSet()
 
-    return render(request, "recipes/form.html", {"form": form})
+    return render(request, "recipes/form.html", {"form": form, "formset": formset})
 
 
 @login_required
@@ -128,13 +136,17 @@ def view_edit_recipe(request, recipe_id):
     old_recipe = get_object_or_404(Recipe, id=recipe_id, user=request.user)
     if request.method == "POST":
         form = RecipeForm(request.POST, instance=old_recipe)
-        if form.is_valid():
-            form.save()
-            return redirect("recipe_detail", recipe_id=old_recipe.id)
+        formset = RecipeIngredientFormSet(request.POST, instace=old_recipe)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                form.save()
+                formset.save()
+                return redirect("recipe_detail", recipe_id=old_recipe.id)
 
     else:
         form = RecipeForm(instance=old_recipe)
-    return render(request, "recipes/form.html")
+        formset = RecipeIngredientFormSet(instance=old_recipe)
+    return render(request, "recipes/form.html", {"form": form, "formset": formset})
 
 
 @login_required
